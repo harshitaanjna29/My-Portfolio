@@ -1,24 +1,24 @@
 :root {
-  --bg: #15191c;
-  --panel: #20272b;
-  --line: #3a454b;
-  --text: #e6eaea;
-  --muted: #a9b4b8;
-  --fire: #ff7b33;
-  --signal: #8fc4d4;
-  --head: "Barlow Condensed", "Arial Narrow", sans-serif;
-  font: 400 1.0625rem/1.6 Barlow, system-ui, sans-serif;
+  --bg: #05080b;
+  --panel: #10181d;
+  --line: #2c3b44;
+  --text: #eef4f6;
+  --muted: #a7b7bf;
+  --fire: #ff7a2e;
+  --signal: #7fd0f0;
+  /* Grows with the window: 17px on phones, 22px at 1920, 26px at 2560. All other sizes follow it. */
+  font: 400 clamp(1.0625rem, 0.7rem + 0.57vw, 2.25rem)/1.55 Archivo, system-ui, sans-serif;
   color: var(--text);
   background: var(--bg);
   color-scheme: dark;
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 0;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; overflow-x: clip; }
 h1, h2, h3, p, dl, dd, ul, ol, figure { margin: 0; }
-h1, h2, h3 { font-family: var(--head); font-weight: 600; line-height: 1.1; text-wrap: balance; }
+h1, h2, h3 { font-weight: 700; font-stretch: 122%; letter-spacing: -0.02em; line-height: 1.08; text-wrap: balance; }
 a { color: var(--signal); text-underline-offset: 0.2em; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }

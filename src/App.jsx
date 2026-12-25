@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState } from "react";
-import Engine from "./Engine";
+import Backdrop from "./Backdrop";
+import Decoder from "./Decoder";
 import "./App.css";
 
 const Demo = lazy(() => import("./Demo"));
@@ -8,11 +9,9 @@ const EMAIL = "aanjnaharshit@gmail.com";
 const GITHUB = "https://github.com/harshitaanjna29";
 const LINKEDIN = "https://www.linkedin.com/in/harshitaanjna/";
 
-const DECODED = [
-  ["62 10 00 5B", "Coolant temperature is 51 °C"],
-  ["7F 22 31", "The ECU refused: request out of range"],
-  ["54", "Trouble codes cleared"],
-];
+const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Read by the 3D scene in every frame, so changes need no new render. */
+const scene = { rpm: 1400, paused: still, still };
 
 const PROJECTS = [
   {
@@ -47,6 +46,16 @@ const PATH = [
 
 export default function App() {
   const [demoOpen, setDemoOpen] = useState(false);
+  const [paused, setPaused] = useState(still);
+  const [rpm, setRpm] = useState(scene.rpm);
+  const togglePause = () => {
+    scene.paused = !paused;
+    setPaused(!paused);
+  };
+  const changeSpeed = (event) => {
+    scene.rpm = Number(event.target.value);
+    setRpm(scene.rpm);
+  };
   const opener = useRef(null);
   const openDemo = (event) => {
     opener.current = event.currentTarget;
@@ -67,6 +76,7 @@ export default function App() {
 
   return (
     <>
+      <Backdrop scene={scene} />
       <header className="nav">
         <a className="brand" href="#top">Harshit Anjana</a>
         <nav aria-label="Main">
@@ -76,29 +86,45 @@ export default function App() {
           <a href="#contact">Contact</a>
         </nav>
       </header>
+      {!still && (
+        <button type="button" className="pause" onClick={togglePause}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d={paused ? "M4 2l10 6-10 6z" : "M3 2h4v12H3zM9 2h4v12H9z"} /></svg>
+          <span>{paused ? "Play animation" : "Pause animation"}</span>
+        </button>
+      )}
 
       <main id="top">
-        <section className="hero">
-          <div>
-            <h1>Software for cars. <span>AI is next under the hood.</span></h1>
-            <p className="lead">
-              I'm Harshit, a software developer at KPIT. I build vehicle diagnostics tools and full-stack
-              applications, and I'm learning AI and machine learning.
-            </p>
-            <div className="actions">
-              <button type="button" className="primary" onClick={openDemo}>Try my diagnostics tool</button>
-              <a href={GITHUB}>GitHub</a>
-              <a href={LINKEDIN}>LinkedIn</a>
-            </div>
+        <section className="hero" data-shot="hero">
+          <h1>Cars talk in hex. I make them speak English.</h1>
+          <p className="lead">
+            I'm Harshit, a software developer at KPIT. I build vehicle diagnostics tools and full-stack
+            applications, and I'm learning AI and machine learning.
+          </p>
+          <div className="actions">
+            <button type="button" className="primary" onClick={openDemo}>Try my diagnostics tool</button>
+            <a href={GITHUB}>GitHub</a>
+            <a href={LINKEDIN}>LinkedIn</a>
           </div>
-          <Engine />
+          <p className="note">The car is drawn as a LiDAR scanner sees it: points of light, no surfaces.</p>
         </section>
 
-        <section id="work">
-          <h2>Work</h2>
+        <section className="hood" data-shot="engine">
+          <h2>Under the hood</h2>
+          <p>
+            Four pistons on real crank geometry, firing in the order <span className="keep">1-3-4-2</span>, slowed down 60 times. The small
+            network above them stands for the AI I'm learning: it decides, the engine follows.
+          </p>
+          <label className="throttle">
+            <span>Throttle</span>
+            <input type="range" min="800" max="5400" step="100" value={rpm} onChange={changeSpeed} aria-valuetext={`${rpm} rpm`} />
+            <output>{rpm.toLocaleString("en-US")} rpm</output>
+          </label>
+        </section>
+
+        <section id="work" data-shot="engine">
           <article className="feature">
             <div>
-              <h3>UDS Trace Analyzer</h3>
+              <h2>UDS Trace Analyzer</h2>
               <p>
                 When a tester talks to a car's control units, the log is millions of lines of hex. This Windows
                 program turns it into sentences an engineer can read, and shows what failed and why.
@@ -113,11 +139,7 @@ export default function App() {
               <button type="button" className="primary" onClick={openDemo}>Open the demo</button>
               <p className="note">The source code is private. Contact me for a walkthrough.</p>
             </div>
-            <div className="decoded" aria-label="Examples of decoded responses">
-              {DECODED.map(([raw, text]) => (
-                <div key={raw}><code>{raw}</code><p>{text}</p></div>
-              ))}
-            </div>
+            <Decoder paused={paused || demoOpen} />
           </article>
 
           <div className="projects">
@@ -132,14 +154,14 @@ export default function App() {
           </div>
         </section>
 
-        <section id="skills">
+        <section id="skills" className="narrow" data-shot="parts">
           <h2>Skills</h2>
           <dl className="spec">
             {SKILLS.map(([name, items]) => <div key={name}><dt>{name}</dt><dd>{items}</dd></div>)}
           </dl>
         </section>
 
-        <section id="path">
+        <section id="path" className="narrow" data-shot="road">
           <h2>Experience and education</h2>
           <dl className="spec">
             {PATH.map(([when, what, detail]) => (
@@ -148,7 +170,7 @@ export default function App() {
           </dl>
         </section>
 
-        <section id="contact" className="contact">
+        <section id="contact" className="contact narrow" data-shot="leave">
           <div>
             <h2>Contact</h2>
             <p>Working on vehicle software, diagnostics or AI? Write to me.</p>
